@@ -1,0 +1,29 @@
+# CI du site Block Relics : contrôle des pages (titre, mobile, liens locaux, JavaScript en ligne).
+# Doit être verte avant toute fusion sur main (règle de protection GitHub).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    name: Pages du site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Contrôle des pages
+        run: python3 .github/scripts/verifier-site.py
